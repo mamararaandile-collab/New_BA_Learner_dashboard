@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern AI Professional Educational Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quando&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #ec4899;
+            --bg-color: #ffffff;
+            --panel-bg: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --font-family: 'Quando', serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-family);
+            font-size: 12px;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            z-index: 10;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.03);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            font-size: 16px;
+            color: var(--primary);
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .overall-stats {
+            background: rgba(79, 70, 229, 0.08);
+            border: 1px solid rgba(79, 70, 229, 0.15);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--primary);
+            font-size: 13px;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.05);
+        }
+        
+        .overall-stats strong { 
+            font-size: 24px; 
+            display: block; 
+            margin-top: 5px; 
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-family: var(--font-family);
+            font-size: 12px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .search-box:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .learner-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+
+        .learner-list::-webkit-scrollbar { width: 6px; }
+        .learner-list::-webkit-scrollbar-track { background: transparent; }
+        .learner-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+        .learner-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .learner-item:hover {
+            background: #e2e8f0;
+        }
+
+        .learner-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-primary { 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            color: white; 
+            width: 100%;
+            padding: 14px;
+        }
+        .btn-primary:hover { 
+            opacity: 0.9; 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 15px rgba(79, 70, 229, 0.3); 
+        }
+        
+        .btn-danger { background: #fee2e2; color: var(--danger); }
+        .btn-danger:hover { background: var(--danger); color: white; }
+        
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #059669; }
+        
+        .btn-outline { background: white; border: 1px solid var(--border-color); color: var(--text-main); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            background: var(--bg-color);
+        }
+
+        /* Topbar */
+        .topbar {
+            padding: 20px 40px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 5;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+
+        .topbar-actions { display: flex; gap: 10px; width: 100%; justify-content: flex-end; }
+
+        /* Dashboard Body */
+        .dashboard-body {
+            flex: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .dashboard-body::-webkit-scrollbar { width: 8px; }
+        .dashboard-body::-webkit-scrollbar-track { background: transparent; }
+        .dashboard-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            font-size: 18px;
+            gap: 15px;
+        }
+        .empty-state span { opacity: 0.7; }
+
+        /* Details Grid */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+        }
+        
+        @media (max-width: 1400px) {
+            .details-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 1100px) {
+            .details-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input {
+            font-family: var(--font-family);
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--primary);
+            border: none;
+            border-bottom: 1px dashed var(--border-color);
+            padding: 4px 0;
+            outline: none;
+            background: transparent;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .form-group input:focus, .form-group input:hover {
+            border-bottom-color: var(--primary);
+        }
+
+        /* Progress Tracker */
+        .progress-container {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--text-main);
+        }
+
+        .progress-bar-bg {
+            height: 14px;
+            background: #f1f5f9;
+            border-radius: 7px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 7px;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: var(--panel-bg);
+            padding: 16px 20px;
+            font-weight: bold;
+            color: var(--text-muted);
+            border-bottom: 2px solid var(--border-color);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            color: var(--text-main);
+            font-size: 10px;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+
+        .lp-group { 
+            font-weight: bold; 
+            color: var(--primary); 
+            background: #f1f5f9 !important; 
+            font-size: 13px;
+        }
+
+        /* Status Pill */
+        .status-pill {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            text-align: center;
+            min-width: 125px;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+        }
+
+        .status-pill:active { transform: scale(0.95); }
+        .status-pill:hover { filter: brightness(0.95); }
+
+        .status-submitted { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+        .status-not-submitted { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+        .status-competent { background: #d1fae5; color: #065f46; border-color: #34d399; box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
+        .status-not-yet { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+        .status-in-progress { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+        .status-plagiarism { background: #fce7f3; color: #9d174d; border-color: #fbcfe8; }
+        .status-wrong { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
+        .status-blank { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+        .date-input {
+            font-family: var(--font-family);
+            font-size: 12px;
+            border: 1px dashed transparent;
+            background: transparent;
+            padding: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            outline: none;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+        
+        .date-input:focus, .date-input:hover {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Dynamic Remediation Section */
+        .feedback-section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .feedback-section h3 {
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+        
+        .remediation-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8fafc;
+        }
+        .remediation-card:last-child { margin-bottom: 0; }
+        
+        .remediation-card h4 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        
+        .status-tags {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .tag {
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        .tag-formative { background: #fee2e2; color: #991b1b; }
+        .tag-summative { background: #ffedd5; color: #9a3412; }
+        
+        .remediation-card textarea {
+            width: 100%;
+            height: 70px;
+            padding: 12px;
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            font-family: var(--font-family);
+            font-size: 12px;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 15px;
+            background: white;
+        }
+        .remediation-card textarea:focus { border-color: var(--primary); }
+        
+        .rem-signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .signatures-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 25px;
+        }
+
+        /* =============================================
+           A4 LANDSCAPE PDF & PRINT STYLES
+           A4 Landscape printable area = 267mm wide
+           At 96dpi = ~1013px, we use 1120px as
+           the virtual canvas width for scale:2
+           ============================================= */
+        @page {
+            size: A4 landscape;
+            margin: 12mm 15mm;
+        }
+
+        @media print {
+            /* Hide UI chrome */
+            .sidebar, .topbar-actions, .add-remediation-controls,
+            .remediation-card button { display: none !important; }
+            .feedback-section:not(.has-items) { display: none !important; }
+
+            /* Reset all layout containers */
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .main-content, .dashboard-body, #dashboardContent {
+                display: block !important;
+                height: auto !important;
+                overflow: visible !important;
+                position: static !important;
+                width: 100% !important;
+            }
+
+            /* Page breaks */
+            tr, td, th, .details-grid, .progress-container,
+            .remediation-card, .signatures-grid {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            .table-container {
+                page-break-before: always;
+                break-before: page;
+            }
+
+            /* Show PDF title header */
+            #pdfHeader { display: block !important; margin-bottom: 12px !important; }
+            #pdfHeader h1 { font-size: 18px !important; margin: 0 !important; }
+
+            /* ---- Learner Details Grid ---- */
+            .details-grid {
+                display: grid !important;
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 8px !important;
+                padding: 12px !important;
+                margin-bottom: 10px !important;
+                border: 1px solid #e2e8f0 !important;
+                border-radius: 8px !important;
+            }
+            .form-group label {
+                font-size: 9px !important;
+                text-transform: uppercase !important;
+                color: #64748b !important;
+            }
+            .form-group input, .form-group span {
+                font-size: 11px !important;
+                font-weight: bold !important;
+                color: #4f46e5 !important;
+                word-wrap: break-word !important;
+                overflow-wrap: break-word !important;
+                white-space: normal !important;
+            }
+
+            /* ---- Progress Bar ---- */
+            .progress-container {
+                margin-bottom: 10px !important;
+                padding: 10px 12px !important;
+            }
+            .progress-header { font-size: 11px !important; }
+
+            /* ---- Assessment Table ---- */
+            .table-container {
+                overflow: visible !important;
+                border-radius: 0 !important;
+            }
+            table {
+                table-layout: fixed !important;
+                width: 100% !important;
+                border-collapse: collapse !important;
+                word-wrap: break-word !important;
+                overflow-wrap: break-word !important;
+            }
+            /* Column widths — must total 100% */
+            col:nth-child(1), th:nth-child(1), td:nth-child(1) { width: 5% !important; }
+            col:nth-child(2), th:nth-child(2), td:nth-child(2) { width: 9% !important; }
+            col:nth-child(3), th:nth-child(3), td:nth-child(3) { width: 29% !important; }
+            col:nth-child(4), th:nth-child(4), td:nth-child(4) { width: 13% !important; }
+            col:nth-child(5), th:nth-child(5), td:nth-child(5) { width: 14% !important; }
+            col:nth-child(6), th:nth-child(6), td:nth-child(6) { width: 13% !important; }
+            col:nth-child(7), th:nth-child(7), td:nth-child(7) { width: 17% !important; }
+            th {
+                font-size: 9px !important;
+                padding: 5px 6px !important;
+                text-transform: uppercase !important;
+                word-wrap: break-word !important;
+                overflow-wrap: break-word !important;
+                white-space: normal !important;
+                background: #f8fafc !important;
+            }
+            td {
+                font-size: 10px !important;
+                padding: 5px 6px !important;
+                word-wrap: break-word !important;
+                overflow-wrap: break-word !important;
+                white-space: normal !important;
+                vertical-align: top !important;
+            }
+            .lp-group td {
+                font-size: 11px !important;
+                padding: 5px 6px !important;
+                font-weight: bold !important;
+            }
+            .status-pill {
+                display: inline-block !important;
+                padding: 3px 6px !important;
+                font-size: 9px !important;
+                font-weight: bold !important;
+                border-radius: 12px !important;
+                white-space: normal !important;
+                word-wrap: break-word !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .date-input, .date-input span {
+                font-size: 10px !important;
+                white-space: nowrap !important;
+            }
+
+            /* ---- Remediation Section ---- */
+            .feedback-section {
+                margin-top: 10px !important;
+                padding: 12px !important;
+            }
+            .feedback-section h3 { font-size: 14px !important; }
+            .remediation-card { padding: 10px !important; margin-bottom: 10px !important; }
+            .remediation-card h4 { font-size: 11px !important; }
+            .remediation-card textarea, .remediation-card div {
+                font-size: 10px !important;
+                white-space: pre-wrap !important;
+                word-wrap: break-word !important;
+            }
+
+            /* ---- Signatures ---- */
+            .signatures-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 15px !important;
+                margin-top: 15px !important;
+            }
+        }
+
+        /* =============================================
+           .pdf-mode CLASS — mirrors @media print
+           Applied by JS during html2pdf() capture
+           ============================================= */
+        .pdf-mode .sidebar,
+        .pdf-mode .topbar-actions,
+        .pdf-mode .add-remediation-controls,
+        .pdf-mode .remediation-card button { display: none !important; }
+        .pdf-mode .feedback-section:not(.has-items) { display: none !important; }
+
+        html.pdf-mode, .pdf-mode body,
+        .pdf-mode .main-content,
+        .pdf-mode .dashboard-body,
+        .pdf-mode #dashboardContent {
+            display: block !important;
+            height: auto !important;
+            overflow: visible !important;
+            background: white !important;
+            position: static !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .pdf-mode tr, .pdf-mode td, .pdf-mode th,
+        .pdf-mode .details-grid,
+        .pdf-mode .progress-container,
+        .pdf-mode .remediation-card,
+        .pdf-mode .signatures-grid {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+        .pdf-mode .table-container {
+            page-break-before: always !important;
+            break-before: page !important;
+        }
+
+        .pdf-mode #pdfHeader { display: block !important; margin-bottom: 12px !important; }
+        .pdf-mode #pdfHeader h1 { font-size: 18px !important; margin: 0 !important; }
+
+        .pdf-mode .details-grid {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 8px !important;
+            padding: 12px !important;
+            margin-bottom: 10px !important;
+        }
+        .pdf-mode .form-group label {
+            font-size: 9px !important;
+            text-transform: uppercase !important;
+        }
+        .pdf-mode .form-group input,
+        .pdf-mode .form-group span {
+            font-size: 11px !important;
+            font-weight: bold !important;
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: normal !important;
+        }
+        .pdf-mode .progress-container {
+            margin-bottom: 10px !important;
+            padding: 10px 12px !important;
+        }
+        .pdf-mode .progress-header { font-size: 11px !important; }
+        .pdf-mode .table-container { overflow: visible !important; }
+        .pdf-mode table {
+            table-layout: fixed !important;
+            width: 100% !important;
+            border-collapse: collapse !important;
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+        }
+        .pdf-mode th:nth-child(1), .pdf-mode td:nth-child(1) { width: 5% !important; }
+        .pdf-mode th:nth-child(2), .pdf-mode td:nth-child(2) { width: 9% !important; }
+        .pdf-mode th:nth-child(3), .pdf-mode td:nth-child(3) { width: 29% !important; }
+        .pdf-mode th:nth-child(4), .pdf-mode td:nth-child(4) { width: 13% !important; }
+        .pdf-mode th:nth-child(5), .pdf-mode td:nth-child(5) { width: 14% !important; }
+        .pdf-mode th:nth-child(6), .pdf-mode td:nth-child(6) { width: 13% !important; }
+        .pdf-mode th:nth-child(7), .pdf-mode td:nth-child(7) { width: 17% !important; }
+        .pdf-mode th {
+            font-size: 9px !important;
+            padding: 5px 6px !important;
+            text-transform: uppercase !important;
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: normal !important;
+        }
+        .pdf-mode td {
+            font-size: 10px !important;
+            padding: 5px 6px !important;
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            white-space: normal !important;
+            vertical-align: top !important;
+        }
+        .pdf-mode .lp-group td {
+            font-size: 11px !important;
+            font-weight: bold !important;
+        }
+        .pdf-mode .status-pill {
+            display: inline-block !important;
+            padding: 3px 6px !important;
+            font-size: 9px !important;
+            font-weight: bold !important;
+            border-radius: 12px !important;
+            white-space: normal !important;
+            word-wrap: break-word !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+        .pdf-mode .date-input {
+            font-size: 10px !important;
+            white-space: nowrap !important;
+        }
+        .pdf-mode .feedback-section { margin-top: 10px !important; padding: 12px !important; }
+        .pdf-mode .feedback-section h3 { font-size: 14px !important; }
+        .pdf-mode .remediation-card { padding: 10px !important; margin-bottom: 10px !important; }
+        .pdf-mode .remediation-card h4 { font-size: 11px !important; }
+        .pdf-mode .signatures-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 15px !important;
+            margin-top: 15px !important;
+        }
+
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            AI Edu-Dashboard
+        </div>
+        
+        <div class="overall-stats" id="overallStats">
+            Class Overall Progress
+            <strong id="overallStatsText">0%</strong>
+        </div>
+
+        <input type="text" class="search-box" id="searchInput" placeholder="🔍 Search Learner..." oninput="renderLearnerList()">
+        <div class="learner-list" id="learnerList">
+            <!-- Learner items injected here -->
+        </div>
+        <div class="sidebar-controls">
+            <button class="btn btn-primary" onclick="addNewLearner()">+ Add New Learner</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="emptyState" class="empty-state">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Select or add a learner to view their dashboard.</span>
+        </div>
+        
+        <div id="dashboardContent" style="display: none; flex-direction: column; height: 100%;">
+            <div class="topbar">
+                <div class="topbar-actions">
+                    <button class="btn btn-success" id="saveBtn" onclick="saveLearner()">Save Learner</button>
+                    <button class="btn btn-outline" onclick="downloadPDF()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        PDF
+                    </button>
+                    <button class="btn btn-outline" onclick="printReport()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                        Print
+                    </button>
+                    <button class="btn btn-outline" onclick="sendEmail()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        Email
+                    </button>
+                    <button class="btn btn-danger" onclick="deleteLearner()">Delete</button>
+                </div>
+            </div>
+
+            <div class="dashboard-body" id="pdfArea">
+                <div style="text-align: center; margin-bottom: 25px; display: none;" id="pdfHeader">
+                    <h1 style="color: var(--primary); margin-bottom: 5px;">Assessment Tracking Record</h1>
+                </div>
+                
+                <div class="details-grid">
+                    <div class="form-group"><label>Learner Full Name</label><input type="text" id="l_name" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>ID Number</label><input type="text" id="l_idNum" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>Email Address</label><input type="text" id="l_email" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>Contact Number</label><input type="text" id="l_contact" onchange="markUnsaved()"></div>
+                    
+                    <div class="form-group"><label>Qualification Name</label><input type="text" id="l_qualName" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>Qualification SAQA ID</label><input type="text" id="l_saqa" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>LP</label><input type="text" id="l_lp" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>Group</label><input type="text" id="l_group" onchange="markUnsaved()"></div>
+                    
+                    <div class="form-group"><label>Enrolment Date</label><input type="date" id="l_enrol" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>End Date</label><input type="date" id="l_end" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>Employer Name</label><input type="text" id="l_employer" onchange="markUnsaved()" style="grid-column: span 2;"></div>
+                    
+                    <div class="form-group"><label>Facilitator Name</label><input type="text" id="l_facilitator" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>Assessor Name</label><input type="text" id="l_assessor" onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>Moderator Name</label><input type="text" id="l_moderator" onchange="markUnsaved()"></div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span>Overall Competency Progress (LP1 - LP11)</span>
+                        <span id="progressText" style="color: var(--primary);">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>LP</th>
+                                <th>Module Code</th>
+                                <th>Description</th>
+                                <th>Formative Date</th>
+                                <th>Formative Status</th>
+                                <th>Summative Date</th>
+                                <th>Summative Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assessmentTableBody">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="feedback-section" id="remediationSection">
+                    <div class="add-remediation-controls">
+                        <h3>Remediation & Corrections</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 15px;">Insert a Learner Programme / Unit Standard below to generate a feedback section, or change a status to "Not Yet Competent" in the table.</p>
+                        <select id="remediationDropdown" onchange="forceRemediation(this.value)" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); font-family: var(--font-family); margin-bottom: 20px; font-weight: bold; color: var(--primary); background: #f8fafc; cursor: pointer; outline: none;">
+                            <option value="">+ Insert Learner Programme / Unit Standard</option>
+                        </select>
+                    </div>
+                    <div id="remediationList"></div>
+                </div>
+
+                <div class="signatures-grid">
+                    <div class="form-group"><label>Assessor Signature / Name</label><input type="text" id="l_sign_assessor" placeholder="Final Assessor Sign-off..." onchange="markUnsaved()"></div>
+                    <div class="form-group"><label>Assessor Date</label><input type="date" id="l_sign_assessor_date" onchange="markUnsaved()"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modulesTemplate = [
+            { lp: 'LP1 - Personal Effectiveness', code: '15234', desc: 'Apply efficient time management to the work of a department / division / section', fDate: '2025-06-21', sDate: '2025-06-26' },
+            { lp: 'LP1 - Personal Effectiveness', code: '110021', desc: 'Achieve personal effectiveness in business environment', fDate: '2025-06-28', sDate: '2025-07-12' },
+            { lp: 'LP2 - Communication in a 2nd Language', code: '8972', desc: 'Interpret a variety of literary texts (2nd language)', fDate: '2025-07-14', sDate: '2025-07-19' },
+            { lp: 'LP2 - Communication in a 2nd Language', code: '8969', desc: 'Interpret and use information from texts (2nd language)', fDate: '2025-07-21', sDate: '2025-07-25' },
+            { lp: 'LP2 - Communication in a 2nd Language', code: '8970', desc: 'Write texts for a range of communicative contexts (2nd language)', fDate: '2025-07-28', sDate: '2025-08-02' },
+            { lp: 'LP2 - Communication in a 2nd Language', code: '8968', desc: 'Accommodate audience and context needs in oral communication (2nd language)', fDate: '2025-08-04', sDate: '2025-08-09' },
+            { lp: 'LP3 - Business Communication', code: '110023', desc: 'Present information in report format', fDate: '2025-08-16', sDate: '2025-08-23' },
+            { lp: 'LP3 - Business Communication', code: '12153', desc: 'Use the writing process to compose texts required in the business environment', fDate: '2025-08-25', sDate: '2025-08-30' },
+            { lp: 'LP3 - Business Communication', code: '8975', desc: 'Read analyse and respond to a variety of texts', fDate: '2025-09-01', sDate: '2025-09-06' },
+            { lp: 'LP3 - Business Communication', code: '8976', desc: 'Write for a wide range of contexts', fDate: '2025-09-08', sDate: '2025-09-13' },
+            { lp: 'LP3 - Business Communication', code: '8974', desc: 'Engage in sustained oral communication and evaluate spoken texts', fDate: '2025-09-15', sDate: '2025-09-20' },
+            { lp: 'LP4 - Deal with customers and monitor customer satisfaction', code: '13929', desc: 'Co-ordinate meetings, minor events and travel arrangements', fDate: '2025-09-22', sDate: '2025-09-25' },
+            { lp: 'LP4 - Deal with customers and monitor customer satisfaction', code: '10140', desc: 'Apply a range of projects management tools', fDate: '2025-09-27', sDate: '2025-10-08' },
+            { lp: 'LP4 - Deal with customers and monitor customer satisfaction', code: '7790', desc: 'Process incoming and outgoing telephone calls', fDate: '2025-10-11', sDate: '2025-10-15' },
+            { lp: 'LP5: Manage workplace relationships in a project team', code: '10135', desc: 'Work as a project team member', fDate: '2025-10-18', sDate: '2025-10-29' },
+            { lp: 'LP5: Manage workplace relationships in a project team', code: '7791', desc: 'Display cultural awareness in dealing with customers and colleagues', fDate: '2025-11-01', sDate: '2025-11-06' },
+            { lp: 'LP5: Manage workplace relationships in a project team', code: '13915', desc: 'Demonstrate knowledge and understanding of HIV/AIDS in a workplace', fDate: '2025-11-08', sDate: '2025-11-13' },
+            { lp: 'LP6: Budgeting', code: '7468', desc: 'Use mathematics to investigate and monitor the financial aspects', fDate: '2025-11-15', sDate: '2025-11-22' },
+            { lp: 'LP6: Budgeting', code: '13941', desc: 'Apply the budget function in a business unit', fDate: '2025-11-24', sDate: '2025-11-29' },
+            { lp: 'LP7: Deal with administrative procedures', code: '110003', desc: 'Develop administrative procedures in a selected organisation', fDate: '2025-12-01', sDate: '2025-12-13' },
+            { lp: 'LP7: Deal with administrative procedures', code: '110009', desc: 'Manage administration records', fDate: '2026-01-12', sDate: '2026-01-15' },
+            { lp: 'LP8: Deal with stock and fixed assets', code: '12417', desc: 'Measure, estimate & calculate physical quantities & geometrical relationships', fDate: '2026-01-17', sDate: '2026-01-31' },
+            { lp: 'LP8: Deal with stock and fixed assets', code: '13945', desc: 'Describe and apply the management of stock and fixed assets in a business unit', fDate: '2026-02-07', sDate: '2026-02-28' },
+            { lp: 'LP9: Work with service providers', code: '109999', desc: 'Manage service providers in a selected organisation', fDate: '2026-03-07', sDate: '2026-03-14' },
+            { lp: 'LP9: Work with service providers', code: '14552', desc: 'Contract service providers', fDate: '2026-03-16', sDate: '2026-03-28' },
+            { lp: 'LP10: Analyse new developments in the media', code: '9015', desc: 'Apply knowledge of statistics and probability to communicate findings', fDate: '2026-04-11', sDate: '2026-04-18' },
+            { lp: 'LP10: Analyse new developments in the media', code: '13943', desc: 'Analyse new developments reported in the media that could impact on a sector', fDate: '2026-04-20', sDate: '2026-04-30' },
+            { lp: 'LP11: Comply with organisational ethics and prevent fraud', code: '110026', desc: 'Describe and assist in the control of fraud in an office environment', fDate: '2026-05-02', sDate: '2026-05-16' },
+            { lp: 'LP11: Comply with organisational ethics and prevent fraud', code: '10022', desc: 'Comply with organisational ethics', fDate: '2026-05-18', sDate: '2026-05-30' }
+        ];
+
+        const statusOptions = [
+            "-",
+            "Blank Assessment",
+            "✓ Submitted",
+            "✗ Not Submitted",
+            "Competent",
+            "Not Yet Competent",
+            "In Progress",
+            "Plagiarism",
+            "Wrong Assessment"
+        ];
+
+        let learners = JSON.parse(localStorage.getItem('edu_learners')) || [];
+        
+        // Data Migration for old entries
+        learners.forEach(l => {
+            if (l.idNum === undefined) {
+                l.idNum = '';
+                l.contact = '';
+                l.qualName = 'Business Administration Services';
+                l.saqa = '61595';
+                l.lp = '35928';
+                l.enrol = '2025-06-13';
+                l.end = '2026-06-13';
+                l.group = '';
+                l.facilitator = 'Andile Mamarara';
+                l.assessor = '';
+                l.moderator = '';
+                l.employer = 'TW PROFILE SERVICES/TW TUBE';
+            }
+            if (l.sign_assessor === undefined) {
+                l.sign_assessor = '';
+                l.sign_assessor_date = '';
+            }
+            l.assessments.forEach(a => {
+                if (a.remediation === undefined) a.remediation = '';
+                if (a.remDate === undefined) a.remDate = '';
+                if (a.remSign === undefined) a.remSign = '';
+                if (a.forceRem === undefined) a.forceRem = false;
+            });
+        });
+
+        let currentLearner = null;
+
+        function updateOverallProgress() {
+            if (learners.length === 0) {
+                document.getElementById('overallStatsText').textContent = '0%';
+                return;
+            }
+            let totalCompetent = 0;
+            let totalPossible = learners.length * (modulesTemplate.length * 2);
+            
+            learners.forEach(l => {
+                l.assessments.forEach(a => {
+                    if (a.fStatus === 'Competent') totalCompetent++;
+                    if (a.sStatus === 'Competent') totalCompetent++;
+                });
+            });
+            
+            const pct = Math.round((totalCompetent / totalPossible) * 100);
+            document.getElementById('overallStatsText').textContent = pct + '%';
+        }
+
+        function renderLearnerList() {
+            const list = document.getElementById('learnerList');
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            list.innerHTML = '';
+            
+            learners.filter(l => l.name.toLowerCase().includes(query)).forEach(l => {
+                const div = document.createElement('div');
+                div.className = `learner-item ${currentLearner && currentLearner.id === l.id ? 'active' : ''}`;
+                div.textContent = l.name || 'Unnamed Learner';
+                div.onclick = () => loadLearner(l.id);
+                list.appendChild(div);
+            });
+            
+            updateOverallProgress();
+        }
+
+        function addNewLearner() {
+            const id = 'l_' + Date.now();
+            const newLearner = {
+                id,
+                name: 'New Learner',
+                idNum: '',
+                email: '',
+                contact: '',
+                qualName: 'Business Administration Services',
+                saqa: '61595',
+                lp: '35928',
+                enrol: '2025-06-13',
+                end: '2026-06-13',
+                group: '',
+                facilitator: 'Andile Mamarara',
+                assessor: '',
+                moderator: '',
+                employer: 'TW PROFILE SERVICES/TW TUBE',
+                sign_assessor: '',
+                sign_assessor_date: '',
+                assessments: modulesTemplate.map(m => ({
+                    code: m.code,
+                    fDate: m.fDate,
+                    fStatus: '-',
+                    sDate: m.sDate,
+                    sStatus: '-',
+                    remediation: '',
+                    remDate: '',
+                    remSign: '',
+                    forceRem: false
+                }))
+            };
+            learners.push(newLearner);
+            saveToStorage();
+            loadLearner(id);
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('edu_learners', JSON.stringify(learners));
+            renderLearnerList();
+        }
+
+        function loadLearner(id) {
+            currentLearner = learners.find(l => l.id === id);
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('dashboardContent').style.display = 'flex';
+            
+            document.getElementById('l_name').value = currentLearner.name;
+            document.getElementById('l_idNum').value = currentLearner.idNum;
+            document.getElementById('l_email').value = currentLearner.email;
+            document.getElementById('l_contact').value = currentLearner.contact;
+            
+            document.getElementById('l_qualName').value = currentLearner.qualName;
+            document.getElementById('l_saqa').value = currentLearner.saqa;
+            document.getElementById('l_lp').value = currentLearner.lp;
+            document.getElementById('l_group').value = currentLearner.group;
+            
+            document.getElementById('l_enrol').value = currentLearner.enrol;
+            document.getElementById('l_end').value = currentLearner.end;
+            document.getElementById('l_employer').value = currentLearner.employer;
+            
+            document.getElementById('l_facilitator').value = currentLearner.facilitator;
+            document.getElementById('l_assessor').value = currentLearner.assessor;
+            document.getElementById('l_moderator').value = currentLearner.moderator;
+
+            document.getElementById('l_sign_assessor').value = currentLearner.sign_assessor || '';
+            document.getElementById('l_sign_assessor_date').value = currentLearner.sign_assessor_date || '';
+
+            document.getElementById('saveBtn').textContent = "Save Learner";
+            document.getElementById('saveBtn').className = "btn btn-success";
+            document.getElementById('saveBtn').style.background = "";
+
+            renderTable();
+            updateProgress();
+            renderRemediation();
+            renderLearnerList();
+        }
+
+        function markUnsaved() {
+            document.getElementById('saveBtn').textContent = "Save Learner *";
+            document.getElementById('saveBtn').className = "btn btn-warning";
+            document.getElementById('saveBtn').style.background = "var(--warning)";
+        }
+
+        function saveLearner() {
+            if (!currentLearner) return;
+            currentLearner.name = document.getElementById('l_name').value;
+            currentLearner.idNum = document.getElementById('l_idNum').value;
+            currentLearner.email = document.getElementById('l_email').value;
+            currentLearner.contact = document.getElementById('l_contact').value;
+            
+            currentLearner.qualName = document.getElementById('l_qualName').value;
+            currentLearner.saqa = document.getElementById('l_saqa').value;
+            currentLearner.lp = document.getElementById('l_lp').value;
+            currentLearner.group = document.getElementById('l_group').value;
+            
+            currentLearner.enrol = document.getElementById('l_enrol').value;
+            currentLearner.end = document.getElementById('l_end').value;
+            currentLearner.employer = document.getElementById('l_employer').value;
+            
+            currentLearner.facilitator = document.getElementById('l_facilitator').value;
+            currentLearner.assessor = document.getElementById('l_assessor').value;
+            currentLearner.moderator = document.getElementById('l_moderator').value;
+            
+            currentLearner.sign_assessor = document.getElementById('l_sign_assessor').value;
+            currentLearner.sign_assessor_date = document.getElementById('l_sign_assessor_date').value;
+            
+            saveToStorage();
+            
+            document.getElementById('saveBtn').textContent = "Saved ✓";
+            document.getElementById('saveBtn').style.background = "var(--success)";
+            setTimeout(() => {
+                if(currentLearner) {
+                    document.getElementById('saveBtn').textContent = "Save Learner";
+                }
+            }, 2000);
+        }
+
+        function deleteLearner() {
+            if (!currentLearner) return;
+            if (confirm(`Are you sure you want to delete ${currentLearner.name}?`)) {
+                learners = learners.filter(l => l.id !== currentLearner.id);
+                saveToStorage();
+                currentLearner = null;
+                document.getElementById('emptyState').style.display = 'flex';
+                document.getElementById('dashboardContent').style.display = 'none';
+            }
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case "✓ Submitted": return "status-submitted";
+                case "✗ Not Submitted": return "status-not-submitted";
+                case "Competent": return "status-competent";
+                case "Not Yet Competent": return "status-not-yet";
+                case "In Progress": return "status-in-progress";
+                case "Plagiarism": return "status-plagiarism";
+                case "Wrong Assessment": return "status-wrong";
+                default: return "status-blank";
+            }
+        }
+
+        function cycleStatus(code, type) {
+            const assessment = currentLearner.assessments.find(a => a.code === code);
+            if (!assessment) return;
+            
+            const currentStatus = type === 'f' ? assessment.fStatus : assessment.sStatus;
+            let idx = statusOptions.indexOf(currentStatus);
+            idx = (idx + 1) % statusOptions.length;
+            const newStatus = statusOptions[idx];
+            
+            if (type === 'f') assessment.fStatus = newStatus;
+            else assessment.sStatus = newStatus;
+
+            markUnsaved();
+            renderTable();
+            updateProgress();
+            renderRemediation();
+        }
+
+        function updateDate(code, type, val) {
+            const assessment = currentLearner.assessments.find(a => a.code === code);
+            if (!assessment) return;
+            if (type === 'f') assessment.fDate = val;
+            else assessment.sDate = val;
+            markUnsaved();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('assessmentTableBody');
+            tbody.innerHTML = '';
+            
+            let currentLP = '';
+
+            modulesTemplate.forEach(template => {
+                const assessment = currentLearner.assessments.find(a => a.code === template.code);
+                
+                if (template.lp !== currentLP) {
+                    const lpRow = document.createElement('tr');
+                    lpRow.innerHTML = `<td colspan="7" class="lp-group">${template.lp}</td>`;
+                    tbody.appendChild(lpRow);
+                    currentLP = template.lp;
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${template.lp.split(' ')[0]}</strong></td>
+                    <td style="color: var(--primary); font-weight: bold;">${template.code}</td>
+                    <td style="font-size: 11px; line-height: 1.4;">${template.desc}</td>
+                    <td><input type="date" class="date-input" value="${assessment.fDate}" onchange="updateDate('${template.code}', 'f', this.value)"></td>
+                    <td><div class="status-pill ${getStatusClass(assessment.fStatus)}" onclick="cycleStatus('${template.code}', 'f')">${assessment.fStatus}</div></td>
+                    <td><input type="date" class="date-input" value="${assessment.sDate}" onchange="updateDate('${template.code}', 's', this.value)"></td>
+                    <td><div class="status-pill ${getStatusClass(assessment.sStatus)}" onclick="cycleStatus('${template.code}', 's')">${assessment.sStatus}</div></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateProgress() {
+            if (!currentLearner) return;
+            const total = modulesTemplate.length * 2; // Formative + Summative
+            let competentCount = 0;
+            currentLearner.assessments.forEach(a => {
+                if (a.fStatus === 'Competent') competentCount++;
+                if (a.sStatus === 'Competent') competentCount++;
+            });
+            const pct = Math.round((competentCount / total) * 100);
+            
+            document.getElementById('progressText').textContent = pct + '%';
+            document.getElementById('progressBar').style.width = pct + '%';
+            
+            // Sync overall progress as well since a status just changed
+            updateOverallProgress();
+        }
+        
+        function populateRemediationDropdown() {
+            const dropdown = document.getElementById('remediationDropdown');
+            dropdown.innerHTML = '<option value="">+ Insert Learner Programme / Unit Standard</option>';
+            modulesTemplate.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.code;
+                opt.textContent = `${m.lp} - Unit Standard: ${m.code}`;
+                dropdown.appendChild(opt);
+            });
+        }
+
+        function forceRemediation(code) {
+            if(!code) return;
+            const assessment = currentLearner.assessments.find(a => a.code === code);
+            if(assessment) {
+                assessment.forceRem = true;
+                markUnsaved();
+                renderRemediation();
+            }
+            document.getElementById('remediationDropdown').value = "";
+        }
+
+        function removeRemediation(code) {
+            const assessment = currentLearner.assessments.find(a => a.code === code);
+            if(assessment) {
+                assessment.forceRem = false;
+                markUnsaved();
+                renderRemediation();
+            }
+        }
+
+        function renderRemediation() {
+            const list = document.getElementById('remediationList');
+            const section = document.getElementById('remediationSection');
+            list.innerHTML = '';
+            
+            let hasRemediation = false;
+
+            modulesTemplate.forEach(template => {
+                const assessment = currentLearner.assessments.find(a => a.code === template.code);
+                const needsCorrection = assessment.forceRem ||
+                                        ["Not Yet Competent", "Wrong Assessment", "Plagiarism"].includes(assessment.fStatus) || 
+                                        ["Not Yet Competent", "Wrong Assessment", "Plagiarism"].includes(assessment.sStatus);
+                
+                if (needsCorrection) {
+                    hasRemediation = true;
+                    const div = document.createElement('div');
+                    div.className = 'remediation-card';
+                    
+                    const fTag = ["Not Yet Competent", "Wrong Assessment", "Plagiarism"].includes(assessment.fStatus) ? `<span class="tag tag-formative">Formative: ${assessment.fStatus}</span>` : '';
+                    const sTag = ["Not Yet Competent", "Wrong Assessment", "Plagiarism"].includes(assessment.sStatus) ? `<span class="tag tag-summative">Summative: ${assessment.sStatus}</span>` : '';
+                    
+                    div.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <h4 style="margin:0; color: var(--primary); font-size: 13px;">${template.lp} - Unit Standard: ${template.code}</h4>
+                            <button onclick="removeRemediation('${template.code}')" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 18px; padding: 0 5px;" title="Remove this feedback section">&times;</button>
+                        </div>
+                        <div class="status-tags">${fTag}${sTag}</div>
+                        <textarea placeholder="Write feedback and remediation plan here..." onchange="updateAssessmentData('${template.code}', 'remediation', this.value)">${assessment.remediation || ''}</textarea>
+                        <div class="rem-signatures">
+                            <div class="form-group"><label>Learner Signature / Name</label><input type="text" placeholder="Sign here..." value="${assessment.remSign || ''}" onchange="updateAssessmentData('${template.code}', 'remSign', this.value)"></div>
+                            <div class="form-group"><label>Date Signed</label><input type="date" value="${assessment.remDate || ''}" onchange="updateAssessmentData('${template.code}', 'remDate', this.value)"></div>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                }
+            });
+
+            if (hasRemediation) {
+                section.classList.add('has-items');
+            } else {
+                section.classList.remove('has-items');
+            }
+        }
+
+        function updateAssessmentData(code, field, value) {
+            const assessment = currentLearner.assessments.find(a => a.code === code);
+            if (assessment) {
+                assessment[field] = value;
+                markUnsaved();
+            }
+        }
+
+        function printReport() {
+            document.body.classList.add('pdf-mode', 'body-pdf');
+            document.getElementById('pdfHeader').style.display = 'block';
+            
+            window.print();
+            
+            document.getElementById('pdfHeader').style.display = 'none';
+            document.body.classList.remove('pdf-mode', 'body-pdf');
+        }
+
+        function downloadPDF() {
+            if (!currentLearner) return;
+            const name = document.getElementById('l_name').value || 'Learner';
+
+            // Show the title header that is hidden during normal dashboard use
+            document.getElementById('pdfHeader').style.display = 'block';
+
+            // A4 Landscape printable width at 96dpi with 15mm margins each side:
+            // 297mm - 30mm = 267mm → 267 * (96/25.4) ≈ 1009px
+            // We use 1010px as the exact virtual canvas width for perfect scale-to-fit.
+            const PDF_WIDTH_PX = 1010;
+
+            setTimeout(() => {
+                const opt = {
+                    margin:      [12, 15, 12, 15], // top, right, bottom, left (mm)
+                    filename:    `${name}_Assessment_Tracking_Record.pdf`,
+                    image:       { type: 'jpeg', quality: 0.98 },
+                    html2canvas: {
+                        scale:           2,
+                        useCORS:         true,
+                        letterRendering: true,
+                        windowWidth:     PDF_WIDTH_PX,
+                        onclone: function(clonedDoc) {
+                            // 1. Apply pdf-mode class for CSS overrides
+                            clonedDoc.body.classList.add('pdf-mode');
+
+                            // 2. Replace <input> elements with <span> to show values
+                            clonedDoc.querySelectorAll('input:not([type="hidden"])')
+                                .forEach(input => {
+                                    const span = clonedDoc.createElement('span');
+                                    let val = input.value || '';
+                                    if (input.type === 'date' && val) {
+                                        val = val.replace(/-/g, '/');
+                                    }
+                                    span.textContent = val;
+                                    span.style.display = 'inline-block';
+                                    span.style.width = '100%';
+                                    span.style.fontFamily = 'inherit';
+                                    span.style.fontSize = 'inherit';
+                                    span.style.fontWeight = 'bold';
+                                    span.style.color = '#4f46e5';
+                                    span.style.borderBottom = '1px dashed #e2e8f0';
+                                    span.style.wordBreak = 'break-word';
+                                    span.style.overflowWrap = 'break-word';
+                                    span.style.whiteSpace = 'normal';
+                                    input.parentNode.replaceChild(span, input);
+                                });
+
+                            // 3. Replace <textarea> elements with <div> to show values
+                            clonedDoc.querySelectorAll('textarea')
+                                .forEach(ta => {
+                                    const div = clonedDoc.createElement('div');
+                                    div.textContent = ta.value || '';
+                                    div.style.fontFamily = 'inherit';
+                                    div.style.fontSize = 'inherit';
+                                    div.style.border = '1px dashed #e2e8f0';
+                                    div.style.padding = '8px';
+                                    div.style.width = '100%';
+                                    div.style.whiteSpace = 'pre-wrap';
+                                    div.style.wordBreak = 'break-word';
+                                    div.style.overflowWrap = 'break-word';
+                                    div.style.boxSizing = 'border-box';
+                                    ta.parentNode.replaceChild(div, ta);
+                                });
+
+                            // 4. Hide all non-printable UI chrome
+                            ['.sidebar', '.topbar-actions', '.add-remediation-controls']
+                                .forEach(sel => {
+                                    const el = clonedDoc.querySelector(sel);
+                                    if (el) el.style.display = 'none';
+                                });
+
+                            // 5. Unlock all scrollable/fixed-height containers
+                            [
+                                clonedDoc.documentElement,
+                                clonedDoc.body,
+                                clonedDoc.querySelector('.main-content'),
+                                clonedDoc.querySelector('.dashboard-body'),
+                                clonedDoc.getElementById('dashboardContent')
+                            ].forEach(el => {
+                                if (!el) return;
+                                el.style.height = 'auto';
+                                el.style.overflow = 'visible';
+                                el.style.display = 'block';
+                                el.style.position = 'static';
+                                el.style.margin = '0';
+                                el.style.padding = '0';
+                            });
+
+                            // 6. Set the PDF capture area to exactly the target width
+                            const pdfArea = clonedDoc.getElementById('pdfArea');
+                            if (pdfArea) {
+                                pdfArea.style.width = PDF_WIDTH_PX + 'px';
+                                pdfArea.style.maxWidth = PDF_WIDTH_PX + 'px';
+                                pdfArea.style.minWidth = PDF_WIDTH_PX + 'px';
+                                pdfArea.style.boxSizing = 'border-box';
+                                pdfArea.style.height = 'auto';
+                                pdfArea.style.overflow = 'visible';
+                                pdfArea.style.margin = '0';
+                                pdfArea.style.padding = '0 10px';
+                                pdfArea.style.position = 'absolute';
+                                pdfArea.style.left = '0';
+                                pdfArea.style.top = '0';
+                            }
+                        }
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                    pagebreak: {
+                        mode: ['css', 'legacy'],
+                        before: ['.table-container'],
+                        avoid:  ['tr', '.remediation-card', '.details-grid',
+                                 '.progress-container', '.signatures-grid']
+                    }
+                };
+
+                const element = document.getElementById('pdfArea');
+                html2pdf().set(opt).from(element).save()
+                    .then(() => {
+                        document.getElementById('pdfHeader').style.display = 'none';
+                    });
+            }, 150);
+        }
+
+        function sendEmail() {
+            if (!currentLearner) return;
+            const name = currentLearner.name || 'Learner';
+            const email = currentLearner.email || '';
+            const pct = document.getElementById('progressText').textContent;
+            
+            const subject = encodeURIComponent(`${name} - Assessment Tracking Report`);
+            const body = encodeURIComponent(
+`Hello,
+
+Please find the latest progress update for ${name}.
+Current Competency Progress: ${pct}
+
+(Note: Please attach the downloaded PDF report to this email).
+
+Best regards,
+Training Administration`
+            );
+            
+            window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+        }
+
+        // Init
+        populateRemediationDropdown();
+        renderLearnerList();
+    </script>
+</body>
+</html>
